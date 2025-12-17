@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MineKart – Recommendations</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="mk-header">
+    <div class="container">
+      <h1 class="brand">MineKart</h1>
+      <button id="btnOpenRecs" class="btn btn-primary">Recommendations</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="recSection" class="rec-section" aria-live="polite">
+      <div class="rec-head">
+        <h2>Recommended for you</h2>
+        <div class="filters">
+          <label class="switch">
+            <input type="checkbox" id="toggleUserMode" checked>
+            <span class="slider"></span>
+          </label>
+          <span class="switch-label">Use my activity</span>
+        </div>
+      </div>
+      <div id="recGrid" class="rec-grid"></div>
+      <div id="recEmpty" class="rec-empty hidden">No products to show.</div>
+      <div id="recLoading" class="rec-loading hidden">
+        <div class="spinner"></div>
+        <p>Finding great picks for you…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mk-footer">
+    <div class="container">
+      <small>© <span id="year"></span> MineKart</small>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

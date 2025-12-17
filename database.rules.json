@@ -1,0 +1,29 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "products": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$productId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      }
+    },
+    "cart_items": {
+      ".read": "auth != null", 
+      ".write": "auth != null",
+      "$itemId": {
+        ".read": "auth != null",
+        ".write": "auth != null"
+      },
+      ".indexOn": ["userId"]
+    },
+    "users": {
+      "$userId": {
+        ".read": "auth.uid === $userId",
+        ".write": "auth.uid === $userId"
+      }
+    }
+  }
+}

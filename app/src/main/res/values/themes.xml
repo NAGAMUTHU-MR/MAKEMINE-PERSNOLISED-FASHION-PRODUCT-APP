@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App theme used by AndroidManifest.xml -->
+    <style name="Theme.Makemine" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Customize your light/dark Material3 theme here if desired -->
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/black</item>
+    </style>
+</resources>

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "2306712760",
+    "project_id": "makemine-app-a3292",
+    "storage_bucket": "makemine-app-a3292.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:2306712760:android:3a48777f9dab450177c04d",
+        "android_client_info": {
+          "package_name": "com.example.makemine"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCP38hCLEWkJ-LOHH5knSHLt3LGzYBrKm4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

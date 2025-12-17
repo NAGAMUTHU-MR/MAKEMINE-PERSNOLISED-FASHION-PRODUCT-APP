@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own user documents
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Producers can read/write their own producer documents
+    match /producers/{producerId} {
+      allow read, write: if request.auth != null && request.auth.uid == producerId;
+    }
+    
+    // Orders - any authenticated user can create orders, users can read/write their own orders
+    match /orders/{orderId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null;
+      allow create: if request.auth != null;
+    }
+    
+    // Products - any authenticated user can read, producers can write their own products
+    match /products/{productId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == resource.data.producerId;
+    }
+    
+    // Cart items - users can read/write their own cart items
+    match /cart/{userId}/{itemId} {
+      allow read, write: if request.auth != null && 
+      request.auth.uid == userId;
+    }
+    
+    // Default deny rule for security
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

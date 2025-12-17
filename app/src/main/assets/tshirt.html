@@ -1,0 +1,151 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <script nomodule src="https://unpkg.com/@google/model-viewer/dist/model-viewer-legacy.js"></script>
+  <style>
+    html, body { margin:0; padding:0; background:#f5f7fb; height:100%; }
+    #wrap { position:relative; width:100vw; height:100vh; overflow:hidden; }
+    model-viewer { width:100%; height:100%; background: transparent; }
+    #logoOverlay {
+      position:absolute;
+      left:50%;
+      top:45%;
+      transform:translate(-50%,-50%);
+      pointer-events:none;
+      max-width:35%;
+      opacity:0.95;
+      display:none;
+    }
+    #fallback {
+      position:absolute;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      background:#fff;
+    }
+    #fallback img { max-width:65%; height:auto; opacity:0.95; }
+    #loadingMsg, #errorMsg {
+      position:absolute;
+      bottom:8px;
+      left:50%;
+      transform:translateX(-50%);
+      font: 12px system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:#333;
+      background:#ffffffcc;
+      border:1px solid #e0e0e0;
+      border-radius:6px;
+      padding:6px 10px;
+      display:none;
+    }
+    #errorMsg { color:#a00; background:#fff6f6; border-color:#f0caca; }
+  </style>
+</head>
+<body>
+<div id="wrap">
+  <!-- Default T-shirt model is loaded immediately (force remote for reliability) -->
+  <model-viewer id="viewer"
+      src="https://assets.mixkit.co/lighting/cloth_tshirt/cloth_tshirt.glb"
+      camera-controls
+      auto-rotate
+      auto-rotate-delay="0"
+      exposure="1"
+      shadow-intensity="1.2"
+      shadow-softness="0.6"
+      interaction-prompt="none"
+      reveal="auto"
+      poster="img/tshirt_placeholder.svg"
+      style="--poster-color: transparent;">
+  </model-viewer>
+
+  <!-- 2D logo overlay (applies without reloading model) -->
+  <img id="logoOverlay" alt="logo overlay"/>
+
+  <!-- Fallback placeholder shown if model fails to load -->
+  <div id="fallback">
+    <img id="fallbackImg" src="img/tshirt_placeholder.svg" alt="T-shirt placeholder"/>
+  </div>
+
+  <div id="loadingMsg">Loading preview…</div>
+  <div id="errorMsg"></div>
+</div>
+<script>
+  const viewer = document.getElementById('viewer');
+  const logo = document.getElementById('logoOverlay');
+  const fallback = document.getElementById('fallback');
+  const errorMsg = document.getElementById('errorMsg');
+  const loadingMsg = document.getElementById('loadingMsg');
+
+  // Hard fallback URL to a public GLB if local model isn't accessible
+  const REMOTE_MODEL = 'https://assets.mixkit.co/lighting/cloth_tshirt/cloth_tshirt.glb';
+
+  // Show fallback if model viewer reports an error
+  viewer.addEventListener('error', () => {
+    fallback.style.display = 'flex';
+    errorMsg.textContent = 'Failed to load 3D model. Showing placeholder.';
+    errorMsg.style.display = 'block';
+    loadingMsg.style.display = 'none';
+  });
+
+  // On load: hide loading and apply default black color
+  viewer.addEventListener('load', () => {
+    loadingMsg.style.display = 'none';
+    try { setColor('#000000'); } catch(_) {}
+  });
+
+  // Show loading immediately
+  loadingMsg.style.display = 'block';
+
+  // Safety net: if nothing loads within 3s, show placeholder
+  setTimeout(() => {
+    // If the viewer hasn't dispatched 'load' yet, force placeholder
+    if (loadingMsg.style.display !== 'none') {
+      fallback.style.display = 'flex';
+      errorMsg.textContent = 'Preview not available. Showing placeholder.';
+      errorMsg.style.display = 'block';
+      loadingMsg.style.display = 'none';
+    }
+  }, 3000);
+
+  // Helpers
+  function hexToRgb(hex){
+    const c = hex.replace('#','');
+    const n = parseInt(c,16);
+    return [ (n>>16)&255, (n>>8)&255, n&255 ];
+  }
+
+  // Apply color on top of the loaded base model (no reload)
+  function setColor(hex){
+    const [r,g,b] = hexToRgb(hex);
+    const col = [r/255, g/255, b/255, 1];
+    const apply = () => {
+      if (!viewer.model) return;
+      for (const m of viewer.model.materials) {
+        if (m.pbrMetallicRoughness) {
+          m.pbrMetallicRoughness.setBaseColorFactor(col);
+        }
+      }
+    };
+    if (viewer.model) apply();
+    else viewer.addEventListener('load', apply, { once: true });
+  }
+
+  // Overlay logo controls
+  function setLogo(url){
+    if (!url) { logo.src=''; logo.style.display='none'; return; }
+    logo.src = url; logo.style.display='block';
+  }
+  function setLogoScale(s){ logo.style.width = (35 * s) + '%'; }
+  function setLogoOffset(x,y){
+    logo.style.left = (50 + x) + '%';
+    logo.style.top  = (45 + y) + '%';
+  }
+
+  // Expose API for Android/Compose bridge
+  window.TShirtAPI = { setColor, setLogo, setLogoScale, setLogoOffset };
+</script>
+</body>
+</html>

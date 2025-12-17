@@ -1,0 +1,7 @@
+.gradle/
+.idea/
+.vscode/
+build/
+app/build/
+local.properties
+gradle-8.0-bin.zip
